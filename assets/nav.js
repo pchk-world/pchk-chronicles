@@ -82,12 +82,12 @@
 })();
 
 /* Всплывающая подсказка: data-roll-img — картинка (кадр плашки броска, игровая карта), data-tip — текст (характеристики
-   предмета, описание способности); ссылка на персонажа, предмет, место или участника — фото и одно предложение из
+   предмета, описание способности); ссылка на персонажа, предмет, место, участника или выпуск — фото (у выпуска — обложка) и одно предложение из
    /assets/tips.json (грузится при первом наведении; собирает viz/tips.py), data-where — приписка (метка на карте).
    У вложенных элементов — своя подсказка: срабатывает ближайший к курсору. */
 (() => {
   let tip = null, ent = null, cur = null, tips = null, loading = null, last = null;
-  const ENT = /^\/(c|a|place|p)\/[^/]+\/$/;
+  const ENT = /^\/(c|a|place|p|ep|watch)\/[^/]+\/$/;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const load = () => loading = loading || fetch('/assets/tips.json').then(r => r.json()).then(j => { tips = j; }).catch(() => { loading = null; });
   const place = (box, e) => {
@@ -110,6 +110,7 @@
     if (tip) tip.hidden = true;
     if (!ent) { ent = document.createElement('div'); ent.className = 'ent-tip'; ent.setAttribute('aria-hidden', 'true'); document.body.append(ent); }
     const [name, img, text] = t;
+    ent.classList.toggle('wide', /ytimg\.com/.test(img || ''));
     ent.innerHTML = `${img ? `<img src="${esc(img)}" alt="">` : ''}<div><b>${esc(name)}</b>${text ? `<p>${esc(text)}</p>` : ''}${el.dataset.where ? `<small>${esc(el.dataset.where)}</small>` : ''}</div>`;
     ent.hidden = false; place(ent, e);
   }

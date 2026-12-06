@@ -990,3 +990,5 @@ a.art-ref{color:var(--link)}
 .mv-list{margin:6px 0 0; padding-left:22px; columns:2 260px; column-gap:28px; font-size:14.5px}
 .mv-list li{break-inside:avoid; margin:0 0 3px}
 @media (max-width:640px){.mv-pt text{font-size:40px; stroke-width:8px} .mv-pt circle{r:16} .mv-cap{font-size:30px}}
+.ent-tip.wide{width:min(280px, 75vw)}
+.ent-tip.wide img{aspect-ratio:16/9; max-height:none; object-position:center}

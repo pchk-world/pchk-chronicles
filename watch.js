@@ -123,13 +123,16 @@ function simulate(t) {
       case "enter": a.vis = true; a.alive = true; a.x = e.from; a.mv = { x0: e.from, x1: e.x, t0: e.t, dur: Math.max(e.dur || 2, .3) }; a.face = e.x >= e.from ? 1 : -1; break;
       case "exit": a.mv = { x0: cur, x1: e.x, t0: e.t, dur: Math.max(e.dur || 2, .3), gone: true }; a.x = cur; a.face = e.x >= cur ? 1 : -1; break;
       case "attack": {
-        const tg = get(e.target), tx = X(tg, e.t + (e.dur || 1) / 2);
+        if (e.target === e.id) break;
+        const tg = get(e.target), dur = e.dur || 1, hit = e.t + dur * .5, tx = X(tg, hit), kind = ATK[e.kind] ? e.kind : "melee", K = ATK[kind];
         a.face = tx >= cur ? 1 : -1;
-        a.lunge = { t0: e.t, dur: e.dur || 1, from: cur, to: tx - a.face * 9, kind: e.kind || "melee" };
-        tg.hitAt = e.t + (e.dur || 1) * .5; tg.hitDir = a.face;
-        act[e.id] = Math.max(act[e.id] || 0, e.t + (e.dur || 1)); act[e.target] = Math.max(act[e.target] || 0, e.t + (e.dur || 1) * .5 + 1);
-        floats.push({ id: e.target, text: e.dmg, t0: e.t + (e.dur || 1) * .5 });
-        if (e.kind === "shot" || e.kind === "spell") fx.push({ kind: e.kind === "shot" ? "shot" : "spellbolt", x0: cur, x1: tx, t0: e.t, dur: (e.dur || 1) * .5, id: e.id });
+        const dpx = Math.abs(tx - cur) / 100 * W;   // снаряд летит со своей скоростью; огонь — струя, молния — мгновенно, кара — столп с неба
+        const fly = K.pr === "flame" ? .55 : K.pr === "bolt" ? .06 : K.pr === "smite" ? .4 : K.v ? clamp(dpx / K.v, K.pr === "bullet" ? .1 : .28, .7) : 0;
+        a.lunge = { t0: e.t, hit, rel: hit - fly, from: cur, to: tx - a.face * (kind === "charge" ? 5 : 8), face: a.face, kind };
+        tg.hitAt = hit; tg.hitDir = a.face; tg.hitKind = kind;
+        act[e.id] = Math.max(act[e.id] || 0, e.t + dur); act[e.target] = Math.max(act[e.target] || 0, hit + 1);
+        floats.push({ id: e.target, text: e.dmg, t0: hit });
+        fx.push({ kind: "atk", atk: kind, id: e.id, tg: e.target, x1: tx, rel: hit - fly, hit, t0: hit - fly - 1.1, dur: fly + 2.1 });
         break;
       }
       case "hurt": { const tg = get(e.id); act[e.id] = Math.max(act[e.id] || 0, e.t + 1.2); tg.hitAt = e.t; tg.hitDir = 0; floats.push({ id: e.id, text: e.dmg, t0: e.t }); break; }
@@ -142,7 +145,9 @@ function simulate(t) {
     }
   }
   const active = Object.keys(act).filter(id => act[id] > t);
-  return { sc, i, end, A, fx, bubbles, floats, X, active };
+  let shake = 0;                                  // тряска кадра в момент попадания
+  for (const a of Object.values(A)) { const L = a.lunge; if (L && t >= L.hit && t < L.hit + .22) shake = Math.max(shake, (SHAKE[L.kind] || 4) * (1 - (t - L.hit) / .22)); }
+  return { sc, i, end, A, fx, bubbles, floats, X, active, shake };
 }
 
 // ---------- отрисовка ----------
@@ -184,27 +189,31 @@ function drawActors(S, t) {
   const rows = list.map(a => {
     let x = S.X(a, t), vis = a.vis, alpha = 1, dy = 0, rot = 0, tint = 0, face = a.face, scale = 1, off = 0;
     if (a.mv && a.mv.gone && t >= a.mv.t0 + a.mv.dur) vis = false;
-    if (a.lunge) {                                   // удар: сближение → отскок
-      const p = (t - a.lunge.t0) / a.lunge.dur;
-      if (p >= 0 && p <= 1) { const k = Math.sin(Math.PI * p); x = a.lunge.from + (a.lunge.to - a.lunge.from) * (a.lunge.kind === "melee" || a.lunge.kind === "claw" ? k : k * .15); face = a.lunge.to >= a.lunge.from ? 1 : -1; dy = -Math.sin(Math.PI * p) * 10; }
-    }
+    let atk = false, ghost = false;
+    const P = a.lunge && a.alive ? atkPose(a.lunge, t) : null;
+    if (P) { x = P.x; dy = P.dy; rot = P.rot; face = a.lunge.face; atk = !!P.atk; ghost = !!P.ghost; }
     const since = t - a.hitAt;
-    if (since >= 0 && since < .7) {                  // урон: красная вспышка, тряска, отброс
-      tint = .7 * (1 - since / .7); off = (a.hitDir || 0) * 26 * Math.sin(Math.min(since / .25, 1) * Math.PI / 2) * (1 - since / .7) + Math.sin(since * 70) * 5 * (1 - since / .7);
+    if (since >= 0 && since < .7) {                  // урон: красная вспышка, тряска, отброс и пошатывание (сила — по виду удара)
+      const d = 1 - since / .7, kb = KNOCK[a.hitKind] || 18;
+      tint = .7 * d; off = (a.hitDir || 0) * kb * Math.sin(Math.min(since / .2, 1) * Math.PI / 2) * d + Math.sin(since * 70) * 5 * d;
+      rot += (a.hitDir || 0) * .13 * Math.sin(Math.min(since / .15, 1) * Math.PI / 2) * d;
     }
     if (!a.alive && a.dieAt != null) { const p = clamp((t - a.dieAt) / .6, 0, 1); rot = -ease(p) * Math.PI / 2 * (a.face || 1) * -1; dy = ease(p) * 0; alpha = .9 - .2 * p; tint = Math.max(tint, .15 * p); }
     else if (a.reviveAt != null && t - a.reviveAt < .8) { rot = (1 - (t - a.reviveAt) / .8) * 1.3 * a.face; }
     if (a.status === "invisible") alpha = .35;
     const moving = a.mv && t < a.mv.t0 + a.mv.dur && t >= a.mv.t0;
-    if (moving || (a.lunge && t - a.lunge.t0 < a.lunge.dur && t >= a.lunge.t0)) dy += -Math.abs(Math.sin(t * 9 + hashy(a.id))) * 7;
-    else if (a.alive) dy += Math.sin(t * 2 + hashy(a.id)) * 1.6;   // дыхание
-    return { a, x: px(x) + off, y: baseY(a.id), vis, alpha, dy, rot, tint, face, scale };
+    if (moving && !P) dy += -Math.abs(Math.sin(t * 9 + hashy(a.id))) * 7;
+    else if (a.alive && !P) dy += Math.sin(t * 2 + hashy(a.id)) * 1.6;   // дыхание
+    return { a, x: px(x) + off, y: baseY(a.id), vis, alpha, dy, rot, tint, face, scale, atk, ghost };
   }).filter(r => r.vis).sort((p, q) => p.y - q.y);
   for (const r of rows) {
-    const key = spriteKey(r.a), meta = MAN.sprites[key] || { h: 280 }, variant = key !== r.a.id && MAN.sprites[r.a.id + "_" + (r.a.look || r.a.status)];
-    shadow(r.x, r.y, meta.w ? meta.w * .8 : meta.h * .5, r.a.alive ? .35 : .2);
+    const key0 = spriteKey(r.a), key = r.atk && MAN.sprites[key0 + "_atk"] ? key0 + "_atk" : key0;   // поза удара, если нарисована
+    const meta = MAN.sprites[key] || { h: 280 }, variant = key0 !== r.a.id && MAN.sprites[r.a.id + "_" + (r.a.look || r.a.status)];
+    shadow(r.x, r.y, meta.w ? meta.w * .8 : meta.h * .5, (r.a.alive ? .35 : .2) * clamp(1 + r.dy / 300, .3, 1));
+    if (r.ghost) for (const [g, al] of [[3.2, .14], [1.6, .26]])   // след рывка
+      drawSprite(key, r.x - r.face * px(g), r.y, { face: r.face, alpha: al * r.alpha, dy: r.dy * (1 + g * .04), rot: r.rot * .7 });
     const sz = drawSprite(key, r.x, r.y, { face: r.face, alpha: r.alpha, dy: r.dy, rot: r.rot, tint: r.tint, frozen: r.a.status === "paralyzed" && !variant });
-    info[r.a.id] = { x: r.x, y: r.y, top: r.y + r.dy - (sz ? sz.h : meta.h), h: sz ? sz.h : meta.h };
+    info[r.a.id] = { x: r.x, y: r.y, top: r.y + r.dy - (sz ? sz.h : meta.h), h: sz ? sz.h : meta.h, w: sz ? sz.w : meta.h * .5, face: r.face };
     if (r.a.status && BADGE[r.a.status] && r.a.alive && !variant) badge(BADGE[r.a.status], r.x, info[r.a.id].top - 6);
   }
   return info;
@@ -271,11 +280,170 @@ function drawFloats(S, t, info) {
     ctx.strokeText(txt, x, y); ctx.fillStyle = miss ? "#c9c9d4" : crit ? "#ffd23f" : "#ff5a4a"; ctx.fillText(txt, x, y); ctx.restore();
   }
 }
+// ---------- удары ----------
+// attack.kind: как движется атакующий (mv) и что летит к цели (pr, скорость v px/с) или вспыхивает на ней (im); c — цвет магии.
+// Удар приходится на середину dur события; до него — замах, после — стоп-кадр попадания и возврат на место.
+const ATK = {
+  melee: { mv: "dash", im: "slash" }, claw: { mv: "pounce", im: "claw" }, bite: { mv: "pounce", im: "bite" },
+  charge: { mv: "dash", im: "dust" }, swoop: { mv: "swoop", im: "slash" },
+  shot: { mv: "aim", pr: "arrow", v: 2400 }, gun: { mv: "kick", pr: "bullet", v: 6000 }, throw: { mv: "throw", pr: "spin", v: 1500 },
+  spell: { mv: "cast", pr: "orb", v: 1400, c: [200, 130, 255] }, fire: { mv: "cast", pr: "flame", c: [255, 140, 30] },
+  ice: { mv: "cast", pr: "shard", v: 1900, c: [170, 225, 255] }, lightning: { mv: "cast", pr: "bolt", c: [190, 215, 255] },
+  holy: { mv: "cast", pr: "smite", c: [255, 230, 150] }, dark: { mv: "cast", pr: "orb", v: 1100, c: [150, 60, 200] },
+  poison: { mv: "cast", pr: "spit", v: 1300, c: [130, 220, 80] },
+};
+const KNOCK = { charge: 70, swoop: 44, melee: 30, claw: 26, bite: 26, gun: 24, lightning: 30, holy: 28, fire: 20 };
+const SHAKE = { charge: 12, swoop: 9, gun: 6, lightning: 9, holy: 7, melee: 5, claw: 4, bite: 4 };
+// поза атакующего в момент t: x — в процентах ширины, dy — подъём (минус — вверх), rot — наклон; atk — рисовать позу удара; ghost — след рывка
+function atkPose(L, t) {
+  if (!L) return null;
+  const f = L.face, D = L.to - L.from, R = (a, b) => clamp((t - a) / (b - a), 0, 1), mv = ATK[L.kind].mv;
+  if (mv === "dash") {                                  // рывок к цели: отступ-замах, бросок, стоп-кадр, возврат
+    const ch = L.kind === "charge", w0 = L.hit - (ch ? .8 : .5), s0 = L.hit - (ch ? .32 : .17), back = L.hit + (ch ? .2 : .12), end = L.hit + .75;
+    const lean = ch ? .34 : .22, step = ch ? 3 : 2;
+    if (t < w0 || t > end) return null;
+    if (t < s0) { const p = ease(R(w0, s0)); return { x: L.from - f * step * p, dy: 0, rot: -f * (ch ? .08 : .15) * p }; }
+    if (t < L.hit) { const p = R(s0, L.hit); return { x: L.from - f * step * (1 - p) + (D + f * step) * p * p, dy: ch ? 0 : -Math.sin(Math.PI * p) * 16, rot: f * lean * p, atk: true, ghost: true }; }
+    if (t < back) return { x: L.to, dy: 0, rot: f * lean, atk: true };
+    const p = ease(R(back, end)); return { x: L.to - D * p, dy: -Math.sin(Math.PI * p) * 8, rot: f * lean * (1 - p), atk: p < .25 };
+  }
+  if (mv === "pounce") {                                // прыжок с когтями или пастью: присел, дуга в воздухе, отскок назад
+    const w0 = L.hit - .55, s0 = L.hit - .3, back = L.hit + .15, end = L.hit + .8;
+    if (t < w0 || t > end) return null;
+    if (t < s0) { const p = ease(R(w0, s0)); return { x: L.from - f * .8 * p, dy: 0, rot: -f * .16 * p }; }
+    if (t < L.hit) { const p = R(s0, L.hit); return { x: L.from - f * .8 + (D + f * .8) * ease(p), dy: -Math.sin(Math.PI * p) * 120, rot: f * (.55 * p - .15), atk: true, ghost: true }; }
+    if (t < back) return { x: L.to, dy: 0, rot: f * .3, atk: true };
+    const p = R(back, end); return { x: L.to - D * ease(p), dy: -Math.sin(Math.PI * p) * 70, rot: -f * .18 * Math.sin(Math.PI * p) };
+  }
+  if (mv === "swoop") {                                 // подлёт: взмыл вверх и назад, пикирует на цель, уходит вверх и обратно
+    const w0 = L.hit - 1.05, s0 = L.hit - .42, back = L.hit + .15, end = L.hit + 1;
+    if (t < w0 || t > end) return null;
+    if (t < s0) { const p = ease(R(w0, s0)); return { x: L.from - f * 4 * p, dy: -240 * p, rot: -f * .25 * p }; }
+    if (t < L.hit) { const p = R(s0, L.hit); return { x: L.from - f * 4 + (D + f * 4) * p * p, dy: -240 * (1 - p * p), rot: f * (.7 * p - .25), atk: true, ghost: true }; }
+    if (t < back) return { x: L.to, dy: 0, rot: f * .4, atk: true };
+    const p = ease(R(back, end)); return { x: L.to - D * p, dy: -Math.sin(Math.PI * p) * 190, rot: -f * .22 * Math.sin(Math.PI * p) };
+  }
+  if (mv === "aim" || mv === "kick" || mv === "throw") { // выстрел и бросок: прицел или замах, выпуск, отдача
+    const r = L.rel, w0 = r - .5, end = r + .65, thr = mv === "throw";
+    if (t < w0 || t > end) return null;
+    if (t < r) { const p = ease(R(w0, r)); return { x: L.from - (thr ? f * 1.5 * p : 0), dy: thr ? -6 * p : 0, rot: -f * (thr ? .24 : .05) * p, atk: !thr || p > .85 }; }
+    const p = R(r, end), k = Math.exp(-p * 6);
+    if (thr) return { x: L.from - f * 1.5 * (1 - Math.min(p * 4, 1)) + f * 2.5 * Math.sin(Math.PI * Math.min(p * 1.4, 1)), dy: 0, rot: f * .28 * k, atk: p < .35 };
+    const gun = mv === "kick";
+    return { x: L.from - f * (gun ? 2.4 : 1.1) * Math.sin(Math.PI * Math.min(p * 1.4, 1)), dy: 0, rot: -f * (gun ? .16 : .08) * k, atk: p < .5 };
+  }
+  // cast: заклинатель приподнимается, копит силу и выбрасывает её вперёд
+  const r = L.rel, w0 = r - .6, end = Math.max(L.hit, r) + .5;
+  if (t < w0 || t > end) return null;
+  if (t < r) { const p = ease(R(w0, r)); return { x: L.from - f * .8 * p, dy: -14 * p, rot: -f * .06 * p, atk: p > .55 }; }
+  const p = R(r, end);
+  return { x: L.from - f * .8 * (1 - Math.min(p * 3, 1)) + f * 1.2 * Math.sin(Math.PI * Math.min(p * 1.6, 1)), dy: -14 * (1 - p), rot: f * .09 * Math.sin(Math.PI * Math.min(p * 1.6, 1)), atk: p < .6 };
+}
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${clamp(a, 0, 1)})`;
+function glow(x, y, r, c, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${clamp(a, 0, 1)})`); g.addColorStop(.35, rgba(c, a * .85)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function star(x, y, r, n, rot) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr2 = i % 2 ? r * .38 : r; ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.closePath(); }
+// белая вспышка на весь кадр: молния и кара небесная
+function drawFlash(S, t) {
+  let a = 0;
+  for (const f of S.fx) if (f.kind === "atk" && (f.atk === "lightning" || f.atk === "holy") && t >= f.hit && t < f.hit + .18) a = Math.max(a, .38 * (1 - (t - f.hit) / .18));
+  if (a) { ctx.fillStyle = `rgba(255,255,245,${a})`; ctx.fillRect(0, 0, W, H); }
+}
+function drawAtk(f, t, info) {
+  const K = ATK[f.atk] || ATK.melee, p = info[f.id], q = info[f.tg], c = K.c || [255, 230, 180];
+  const tx = q ? q.x : px(f.x1), ty = q ? q.top + q.h * .5 : GROUND - 140;
+  const fc = p ? p.face : (tx >= (p ? p.x : 0) ? 1 : -1);
+  const hx = p ? p.x + fc * p.w * .3 : tx - 300, hy = p ? p.top + p.h * .42 : ty;   // рука/пасть атакующего
+  const u = clamp((t - f.rel) / Math.max(f.hit - f.rel, .001), 0, 1), dx = tx - hx, dy0 = ty - hy, dist = Math.hypot(dx, dy0) || 1;
+  // накопление силы у заклинателя
+  if (K.mv === "cast" && t > f.rel - .55 && t < f.rel + .05) {
+    const k = clamp((t - f.rel + .55) / .55, 0, 1);
+    glow(hx, hy, 10 + 26 * k, c, .5 + .5 * k);
+    for (let i = 0; i < 8; i++) { const a = i * .785 + t * 6, rr2 = 50 * (1 - ((t * 2.5 + i / 8) % 1)); ctx.fillStyle = rgba(c, .8 * k); ctx.beginPath(); ctx.arc(hx + Math.cos(a) * rr2, hy + Math.sin(a) * rr2, 3, 0, 7); ctx.fill(); }
+  }
+  const arcAt = (v, hgt) => [hx + dx * v, hy + dy0 * v - Math.sin(Math.PI * v) * hgt];
+  if (t >= f.rel && t < f.hit) {                      // снаряд в полёте
+    if (K.pr === "arrow") {
+      const hg = Math.min(70, dist * .08), [x, y] = arcAt(u, hg), [x2, y2] = arcAt(Math.min(u + .02, 1), hg), a = Math.atan2(y2 - y, x2 - x);
+      ctx.strokeStyle = "rgba(255,250,220,.35)"; ctx.lineWidth = 2; ctx.beginPath(); const [x0, y0] = arcAt(Math.max(u - .15, 0), hg); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
+      ctx.translate(x, y); ctx.rotate(a); ctx.strokeStyle = "#5a3b1e"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(6, 0); ctx.stroke();
+      ctx.fillStyle = "#d9d9e0"; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(4, -6); ctx.lineTo(4, 6); ctx.fill();
+      ctx.fillStyle = "#c03a2b"; ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(-36, -7); ctx.lineTo(-30, 0); ctx.lineTo(-36, 7); ctx.fill();
+    } else if (K.pr === "bullet") {
+      const x = hx + dx * u, y = hy + dy0 * u, g = ctx.createLinearGradient(x - dx / dist * 140, y - dy0 / dist * 140, x, y);
+      g.addColorStop(0, "rgba(255,220,120,0)"); g.addColorStop(1, "rgba(255,250,210,1)"); ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x - dx / dist * 140, y - dy0 / dist * 140); ctx.lineTo(x, y); ctx.stroke();
+    } else if (K.pr === "spin") {
+      const [x, y] = arcAt(u, dist * .22); ctx.translate(x, y); ctx.rotate(t * 22 * fc);
+      ctx.fillStyle = "#cfd3da"; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(0, -5); ctx.lineTo(0, 5); ctx.fill(); ctx.fillStyle = "#6b4423"; ctx.fillRect(-16, -4, 16, 8);
+    } else if (K.pr === "orb" || K.pr === "spit") {
+      const hg = K.pr === "spit" ? dist * .15 : 20;
+      for (let i = 6; i >= 0; i--) { const [x, y] = arcAt(Math.max(u - i * .035, 0), hg); glow(x, y + Math.sin(t * 30 + i) * 3, (K.pr === "spit" ? 18 : 34) * (1 - i / 9), c, (1 - i / 7) * .9); }
+    } else if (K.pr === "shard") {
+      for (let i = 0; i < 3; i++) { const v = clamp(u * 1.25 - i * .12, 0, 1); if (v <= 0 || v >= 1) continue; const x = hx + dx * v, y = hy + dy0 * v + (i - 1) * 16;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy0, dx)); ctx.fillStyle = "rgba(200,240,255,.95)"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(-14, -7); ctx.lineTo(-8, 0); ctx.lineTo(-14, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    }
+  }
+  if (K.pr === "bullet" && t >= f.rel && t < f.rel + .9) {   // вспышка выстрела и дымок
+    const k = (t - f.rel);
+    if (k < .09) { ctx.fillStyle = "#fff6c8"; star(hx + fc * 10, hy, 30 * (1 - k / .09) + 10, 7, t * 9); ctx.fill(); glow(hx + fc * 10, hy, 50, [255, 200, 80], 1 - k / .09); }
+    for (let i = 0; i < 5; i++) { const kk = clamp(k * 1.4 - i * .06, 0, 1); if (!kk) continue; ctx.fillStyle = `rgba(200,200,205,${.45 * (1 - kk)})`; ctx.beginPath(); ctx.arc(hx + fc * (12 + i * 8), hy - kk * 60 - i * 4, 8 + kk * 22, 0, 7); ctx.fill(); }
+  }
+  if (K.pr === "flame" && t >= f.rel && t < f.hit + .35) {     // струя пламени конусом
+    const reach = clamp((t - f.rel) / .22, 0, 1), fade = clamp((f.hit + .35 - t) / .2, 0, 1);
+    for (let i = 0; i < 70; i++) { const h = hashy("fl" + i), v = ((t * 2.4 + (h % 100) / 100) % 1) * reach;
+      const sp = (((h >> 5) % 100) / 100 - .5) * 90 * v, x = hx + dx * v - dy0 / dist * sp, y = hy + dy0 * v + dx / dist * sp - v * v * 20, rr2 = 6 + v * 30;
+      ctx.fillStyle = `rgba(255,${(240 - v * 170) | 0},${(120 - v * 110) | 0},${(1 - v) * .8 * fade})`; ctx.beginPath(); ctx.arc(x, y, rr2, 0, 7); ctx.fill(); }
+    if (t > f.hit - .1) glow(tx, ty, 90, c, .5 * fade);
+  }
+  if (K.pr === "bolt" && t >= f.hit - .06 && t < f.hit + .2) { // ломаная молния
+    const sd = Math.floor(t * 40);
+    for (const [w, col] of [[14, "rgba(150,190,255,.45)"], [5, "#f4f8ff"]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(hx, hy);
+      for (let i = 1; i < 12; i++) { const v = i / 12, j = ((hashy("b" + sd + i) % 100) / 100 - .5) * 70; ctx.lineTo(hx + dx * v - dy0 / dist * j, hy + dy0 * v + dx / dist * j); }
+      ctx.lineTo(tx, ty); ctx.stroke(); }
+  }
+  if (K.pr === "smite" && t >= f.rel && t < f.hit + .35) {     // столп света с неба на цель
+    const k = clamp((t - f.rel) / Math.max(f.hit - f.rel, .01), 0, 1), fade = clamp((f.hit + .35 - t) / .25, 0, 1), w = 30 + 50 * k;
+    const g = ctx.createLinearGradient(tx - w, 0, tx + w, 0); g.addColorStop(0, rgba(c, 0)); g.addColorStop(.5, rgba(c, .85 * fade * (t < f.hit ? .5 + .5 * k : 1))); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.fillRect(tx - w, 0, w * 2, q ? q.y : GROUND);
+  }
+  // попадание
+  const k = (t - f.hit) / .4;
+  if (k < 0 || k > 1) return;
+  const a = 1 - k;
+  if (K.im === "slash") {                              // серп удара оружием
+    ctx.save(); ctx.translate(tx, ty); ctx.scale(fc, 1); ctx.rotate(-.5);
+    const sw = Math.min(k * 3, 1), R2 = (q ? q.h : 260) * .42;
+    ctx.shadowColor = "#fff"; ctx.shadowBlur = 16; ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) { ctx.lineWidth = (12 - i * 4) * a; ctx.beginPath(); ctx.arc(-R2 * .3, 0, R2 + i * 8, -1.1, -1.1 + 2.2 * sw); ctx.stroke(); }
+    ctx.restore();
+  } else if (K.im === "claw") {                        // три кровавые полосы
+    ctx.strokeStyle = `rgba(230,40,40,${a})`; ctx.lineCap = "round"; ctx.shadowColor = "#600"; ctx.shadowBlur = 6;
+    const L2 = (q ? q.h : 260) * .45;
+    for (let i = 0; i < 3; i++) { const v = clamp(k * 5 - i * .5, 0, 1); if (!v) continue; ctx.lineWidth = 8 * a;
+      const ox = (i - 1) * 22 * fc; ctx.beginPath(); ctx.moveTo(tx + ox - fc * L2 * .35, ty - L2 * .45); ctx.lineTo(tx + ox - fc * L2 * .35 + fc * L2 * .7 * v, ty - L2 * .45 + L2 * .9 * v); ctx.stroke(); }
+  } else if (K.im === "bite") {                        // смыкающиеся челюсти
+    const o = 38 * (1 - Math.min(k * 4, 1)); ctx.fillStyle = `rgba(255,255,250,${a})`;
+    for (const sg of [-1, 1]) { const y = ty + sg * (8 + o); for (let i = 0; i < 5; i++) { const x = tx - 40 + i * 20; ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.lineTo(x, y - sg * 18); ctx.fill(); } }
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = `rgba(200,20,20,${a})`; ctx.beginPath(); ctx.arc(tx - 30 + i * 12, ty + 20 + k * 70 * (1 + i % 3 * .4), 4, 0, 7); ctx.fill(); }
+  } else if (K.im === "dust") {                        // таран: облако пыли и искры
+    for (let i = 0; i < 12; i++) { const h = hashy("d" + i); ctx.fillStyle = `rgba(170,140,100,${.55 * a})`; ctx.beginPath(); ctx.arc(tx + ((h % 160) - 80) * (.4 + k), (q ? q.y : GROUND) - 10 - (h >> 4) % 40 - k * 30, 14 + k * 30, 0, 7); ctx.fill(); }
+  }
+  // искры и кольцо — у всех попаданий
+  ctx.shadowBlur = 0;
+  const cc = K.pr ? c : [255, 240, 200];
+  glow(tx, ty, 30 + 70 * k, cc, .9 * a);
+  ctx.strokeStyle = rgba(cc, a); ctx.lineWidth = 3;
+  for (let i = 0; i < 9; i++) { const an = i * .7 + f.hit, r1 = 20 + k * 60, r2 = r1 + 26 * a; ctx.beginPath(); ctx.moveTo(tx + Math.cos(an) * r1, ty + Math.sin(an) * r1); ctx.lineTo(tx + Math.cos(an) * r2, ty + Math.sin(an) * r2); ctx.stroke(); }
+}
+
 function drawFx(S, t, info) {
   for (const f of S.fx) {
     const k = (t - f.t0) / f.dur; if (k < 0 || k > 1) continue;
     ctx.save();
     const fade = Math.min(k * 6, 1) * Math.min((1 - k) * 5, 1);
+    if (f.kind === "atk") { drawAtk(f, t, info); ctx.restore(); continue; }
     if (f.kind === "shot") { const x = px(f.x0 + (f.x1 - f.x0) * k), p = info[f.id]; ctx.fillStyle = "#e8d9a0"; ctx.fillRect(x - 14, (p ? p.top + p.h * .4 : 400) - 2, 28, 4); }
     else if (f.kind === "spellbolt") { const x = px(f.x0 + (f.x1 - f.x0) * k), p = info[f.id]; const g = ctx.createRadialGradient(x, p ? p.top + p.h * .4 : 400, 2, x, p ? p.top + p.h * .4 : 400, 26); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(150,220,120,0)"); ctx.fillStyle = g; ctx.fillRect(x - 30, (p ? p.top + p.h * .4 : 400) - 30, 60, 60); }
     else if (f.kind === "holy") {
@@ -439,11 +607,12 @@ function frame() {
   ctx.clearRect(0, 0, W, H);
   if (sc.bg === "map") { drawMap(S, t); }
   else {
+    ctx.save(); if (S.shake) ctx.translate(Math.sin(t * 91) * S.shake, Math.cos(t * 77) * S.shake * .6);
     drawBg(sc.bg);
     // лёгкое затемнение по краям для читаемости
     const v = ctx.createLinearGradient(0, H * .55, 0, H); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.35)"); ctx.fillStyle = v; ctx.fillRect(0, H * .55, W, H * .45);
     const info = drawActors(S, t);
-    drawActive(S, t, info); drawHover(t, info); drawFx(S, t, info); drawFloats(S, t, info); drawBubbles(S, t, info);
+    drawActive(S, t, info); drawHover(t, info); drawFx(S, t, info); ctx.restore(); drawFlash(S, t); drawFloats(S, t, info); drawBubbles(S, t, info);
     S.info = info;
   }
   const fd = (performance.now() - fadeAt) / 450; if (fd < 1) { ctx.fillStyle = `rgba(8,6,12,${1 - fd})`; ctx.fillRect(0, 0, W, H); }
