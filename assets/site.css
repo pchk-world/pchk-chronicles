@@ -992,3 +992,28 @@ a.art-ref{color:var(--link)}
 @media (max-width:640px){.mv-pt text{font-size:40px; stroke-width:8px} .mv-pt circle{r:16} .mv-cap{font-size:30px}}
 .ent-tip.wide{width:min(280px, 75vw)}
 .ent-tip.wide img{aspect-ratio:16/9; max-height:none; object-position:center}
+
+/* общая карта с соседними землями, небесами и адом (data/ext_map.py): примерные точки — пунктирное кольцо */
+.imap.ext{min-width:1500px}
+.hs.approx i{background:rgba(255,197,0,.25); border:2px dashed var(--link); box-shadow:none}
+.mv-pt.approx circle{fill:#f3e3b8; stroke-dasharray:6 4}
+
+/* масштаб интерактивной карты: мелкие точки и подробные карты — при увеличении */
+#mapwrap{max-height:82vh; overflow:auto; cursor:grab; overscroll-behavior:contain}
+#mapwrap.drag{cursor:grabbing; user-select:none}
+#mapwrap .imap > img{user-select:none; -webkit-user-drag:none}
+.imap .mtile{position:absolute; display:none; pointer-events:none; user-select:none}
+.imap.z2 .mtile{display:block}
+.imap .hs.minor{display:none}
+.imap.z2 .hs.minor{display:block}
+.imap .hsplan{position:absolute; display:none; transform:translate(10px,-28px); padding:1px 5px; font-size:15px; line-height:1.3; border-radius:4px;
+  border:1px solid var(--link); background:rgba(30,12,27,.88); cursor:pointer; z-index:4}
+.imap.z3 .hsplan{display:block}
+.zoomctl{display:inline-flex; gap:4px; margin-right:10px}
+.zoomctl .btn{min-width:34px; padding:3px 8px; font-weight:700}
+
+.imap .msrc{position:absolute; transform:translate(8px,8px); z-index:4; font:600 11px var(--mono); padding:2px 7px; border-radius:3px;
+  background:rgba(30,12,27,.82); color:var(--link); border:1px solid rgba(255,197,0,.5); text-decoration:none; white-space:nowrap}
+.mapsrcs{margin:6px 0 0; font-size:14px}
+.mapsrcs summary{cursor:pointer; color:var(--link)}
+.mapsrcs ul{margin:6px 0 0; padding-left:20px}
