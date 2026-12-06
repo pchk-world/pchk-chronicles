@@ -974,3 +974,19 @@ a.art-ref{color:var(--link)}
 .lb-zoom-wait{display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); font:13px var(--mono); color:#aaa}
 .lb-zoom.wait .lb-zoom-wait{display:block}
 @media (max-width:600px){ .lb-zoom img{width:250vw; height:auto} }
+/* карта перемещений персонажа (viz/char_moves.py) */
+.mvmap{position:relative; max-width:900px; border:1px solid var(--border); border-radius:4px; overflow:hidden; background:#1e0c1b; margin:6px 0 8px}
+.mvmap img{position:absolute; top:0; left:0; width:100%; height:auto}
+.mvmap svg{position:absolute; inset:0; width:100%; height:100%}
+.mv-band{fill:#1e0c1b}
+.mv-cap{font:600 18px var(--mono); fill:#a99aa5; letter-spacing:.06em; text-transform:uppercase}
+.mv-ln{fill:none; stroke:#ffc500; stroke-width:5; stroke-linecap:round; opacity:.9; filter:drop-shadow(0 0 2px #000)}
+.mv-ar{fill:#ffc500; stroke:#000; stroke-width:2}
+.mv-pt circle{fill:#ffc500; stroke:#000; stroke-width:4; transition:r .12s}
+.mv-pt.first circle{fill:#8fd98f}
+.mv-pt text{font:700 22px var(--head); fill:#fff; stroke:#000; stroke-width:5px; paint-order:stroke; text-anchor:middle}
+.mv-pt:hover circle,.mv-pt:focus-visible circle{fill:#fff; r:14}
+.mv-x path{fill:none; stroke:#e5484d; stroke-width:6; stroke-linecap:square; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
+.mv-list{margin:6px 0 0; padding-left:22px; columns:2 260px; column-gap:28px; font-size:14.5px}
+.mv-list li{break-inside:avoid; margin:0 0 3px}
+@media (max-width:640px){.mv-pt text{font-size:40px; stroke-width:8px} .mv-pt circle{r:16} .mv-cap{font-size:30px}}
