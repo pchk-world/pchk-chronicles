@@ -158,6 +158,7 @@
 <url><loc>https://pchk.world/ep/53/</loc></url>
 <url><loc>https://pchk.world/ep/54/</loc></url>
 <url><loc>https://pchk.world/ep/55/</loc></url>
+<url><loc>https://pchk.world/ep/56/</loc></url>
 <url><loc>https://pchk.world/c/gelius/</loc></url>
 <url><loc>https://pchk.world/c/venera/</loc></url>
 <url><loc>https://pchk.world/c/brendon-tyomnyy-vlastelin/</loc></url>
@@ -209,6 +210,15 @@
 <url><loc>https://pchk.world/c/milfogor/</loc></url>
 <url><loc>https://pchk.world/c/pyrey-korazon/</loc></url>
 <url><loc>https://pchk.world/c/shafran-desperado/</loc></url>
+<url><loc>https://pchk.world/c/yarus/</loc></url>
+<url><loc>https://pchk.world/c/bagira/</loc></url>
+<url><loc>https://pchk.world/c/kvir/</loc></url>
+<url><loc>https://pchk.world/c/boris-tigr/</loc></url>
+<url><loc>https://pchk.world/c/helga-de-kanina/</loc></url>
+<url><loc>https://pchk.world/c/zopnik-desperado/</loc></url>
+<url><loc>https://pchk.world/c/dushica-desperado/</loc></url>
+<url><loc>https://pchk.world/c/hren-desperado/</loc></url>
+<url><loc>https://pchk.world/c/syr/</loc></url>
 <url><loc>https://pchk.world/c/korol-nurik/</loc></url>
 <url><loc>https://pchk.world/c/graf-vlad-sosunesku/</loc></url>
 <url><loc>https://pchk.world/c/byanka-sosunesku/</loc></url>
@@ -275,7 +285,6 @@
 <url><loc>https://pchk.world/c/irina-tvyordaya/</loc></url>
 <url><loc>https://pchk.world/c/kapitan-muhomor/</loc></url>
 <url><loc>https://pchk.world/c/bes-kapuchino/</loc></url>
-<url><loc>https://pchk.world/c/kvir/</loc></url>
 <url><loc>https://pchk.world/c/kiryusha/</loc></url>
 <url><loc>https://pchk.world/c/kisel/</loc></url>
 <url><loc>https://pchk.world/c/kotornyy/</loc></url>
@@ -307,7 +316,6 @@
 <url><loc>https://pchk.world/c/shalim/</loc></url>
 <url><loc>https://pchk.world/c/ea/</loc></url>
 <url><loc>https://pchk.world/c/yudzhin/</loc></url>
-<url><loc>https://pchk.world/c/yarus/</loc></url>
 <url><loc>https://pchk.world/c/agniya/</loc></url>
 <url><loc>https://pchk.world/c/adel/</loc></url>
 <url><loc>https://pchk.world/c/alan/</loc></url>
@@ -366,7 +374,6 @@
 <url><loc>https://pchk.world/c/romana/</loc></url>
 <url><loc>https://pchk.world/c/sergeya/</loc></url>
 <url><loc>https://pchk.world/c/sniker/</loc></url>
-<url><loc>https://pchk.world/c/syr/</loc></url>
 <url><loc>https://pchk.world/c/teodor/</loc></url>
 <url><loc>https://pchk.world/c/torn/</loc></url>
 <url><loc>https://pchk.world/c/florenta/</loc></url>
@@ -548,6 +555,14 @@
 <url><loc>https://pchk.world/c/gnom-s-drakonoboykoy/</loc></url>
 <url><loc>https://pchk.world/c/ohrannik-hranilishcha/</loc></url>
 <url><loc>https://pchk.world/c/krotokrys-snich/</loc></url>
+<url><loc>https://pchk.world/c/liliya-desperado/</loc></url>
+<url><loc>https://pchk.world/c/biba/</loc></url>
+<url><loc>https://pchk.world/c/bob/</loc></url>
+<url><loc>https://pchk.world/c/goblin-s-musornoy-telegoy/</loc></url>
+<url><loc>https://pchk.world/c/matushka-loren/</loc></url>
+<url><loc>https://pchk.world/c/gines/</loc></url>
+<url><loc>https://pchk.world/c/krissi/</loc></url>
+<url><loc>https://pchk.world/c/kleverina/</loc></url>
 <url><loc>https://pchk.world/c/korol-lesnyh-elfov/</loc></url>
 <url><loc>https://pchk.world/c/adskiy-pyos/</loc></url>
 <url><loc>https://pchk.world/c/asmodey/</loc></url>
@@ -620,7 +635,6 @@
 <url><loc>https://pchk.world/c/vlagomir/</loc></url>
 <url><loc>https://pchk.world/c/puchok/</loc></url>
 <url><loc>https://pchk.world/c/ledi-arandemort/</loc></url>
-<url><loc>https://pchk.world/c/bagira/</loc></url>
 <url><loc>https://pchk.world/c/vitya-mamontov/</loc></url>
 <url><loc>https://pchk.world/c/vladislav/</loc></url>
 <url><loc>https://pchk.world/c/krovozhadina/</loc></url>
@@ -685,10 +699,13 @@
 <url><loc>https://pchk.world/p/evgeniya-iskandarova/</loc></url>
 <url><loc>https://pchk.world/p/egor-svirskiy/</loc></url>
 <url><loc>https://pchk.world/p/zulkarnaev/</loc></url>
+<url><loc>https://pchk.world/p/kashokov/</loc></url>
 <url><loc>https://pchk.world/p/lapenko/</loc></url>
 <url><loc>https://pchk.world/p/lena-kukoyaka/</loc></url>
 <url><loc>https://pchk.world/p/liza-aranova/</loc></url>
+<url><loc>https://pchk.world/p/makarov/</loc></url>
 <url><loc>https://pchk.world/p/maks-100500/</loc></url>
+<url><loc>https://pchk.world/p/malashchenko/</loc></url>
 <url><loc>https://pchk.world/p/minogarova/</loc></url>
 <url><loc>https://pchk.world/p/miheeva/</loc></url>
 <url><loc>https://pchk.world/p/nikita-shevchuk/</loc></url>
@@ -843,6 +860,7 @@
 <url><loc>https://pchk.world/a/vzryvateli-dlya-vulkana/</loc></url>
 <url><loc>https://pchk.world/a/vzryvchatka-na-korable-bagrovyy-zakat/</loc></url>
 <url><loc>https://pchk.world/a/vino-666-alyh-roz/</loc></url>
+<url><loc>https://pchk.world/a/vintovka-shafrana/</loc></url>
 <url><loc>https://pchk.world/a/volshebnaya-svistulka/</loc></url>
 <url><loc>https://pchk.world/a/volshebnaya-svistulka-pavla-toli/</loc></url>
 <url><loc>https://pchk.world/a/volshebnoe-pero/</loc></url>
@@ -895,6 +913,7 @@
 <url><loc>https://pchk.world/a/zaminirovannaya-kukla-lyubovnyy-avtomaton/</loc></url>
 <url><loc>https://pchk.world/a/zapiska-taynoy-kancelyarii/</loc></url>
 <url><loc>https://pchk.world/a/zacharovannye-zverinye-maski/</loc></url>
+<url><loc>https://pchk.world/a/zashchitnyy-amulet-zopnika/</loc></url>
 <url><loc>https://pchk.world/a/zele-voskresheniya/</loc></url>
 <url><loc>https://pchk.world/a/zele-lecheniya/</loc></url>
 <url><loc>https://pchk.world/a/zele-maskirovki/</loc></url>
@@ -946,6 +965,7 @@
 <url><loc>https://pchk.world/a/kontrakt-na-dushu-dzhuny/</loc></url>
 <url><loc>https://pchk.world/a/kontrakty-na-dushi/</loc></url>
 <url><loc>https://pchk.world/a/korabl-bagrovyy-zakat/</loc></url>
+<url><loc>https://pchk.world/a/kost-sobaki-syra/</loc></url>
 <url><loc>https://pchk.world/a/kostyanye-kukolki/</loc></url>
 <url><loc>https://pchk.world/a/kotyol-s-bulonom/</loc></url>
 <url><loc>https://pchk.world/a/koshka-s-veryovkoy/</loc></url>
@@ -1028,6 +1048,7 @@
 <url><loc>https://pchk.world/a/posoh-pautiny/</loc></url>
 <url><loc>https://pchk.world/a/pochtovyy-zhurnal-golubyatni/</loc></url>
 <url><loc>https://pchk.world/a/prah-vampirbeka-v-solevoy-odnorazke/</loc></url>
+<url><loc>https://pchk.world/a/prizrachnaya-vintovka-shafrana/</loc></url>
 <url><loc>https://pchk.world/a/prikaz-gvardii-1227/</loc></url>
 <url><loc>https://pchk.world/a/proklyatoe-ozherele/</loc></url>
 <url><loc>https://pchk.world/a/proklyatye-hopeshi/</loc></url>
@@ -1064,12 +1085,14 @@
 <url><loc>https://pchk.world/a/svitok-apokalipsisa-poniev/</loc></url>
 <url><loc>https://pchk.world/a/svitok-voskresheniya/</loc></url>
 <url><loc>https://pchk.world/a/svitok-izgnaniya/</loc></url>
+<url><loc>https://pchk.world/a/svitok-novoy-zhizni/</loc></url>
 <url><loc>https://pchk.world/a/svitok-prizyva-poni/</loc></url>
 <url><loc>https://pchk.world/a/svitok-razgovora-s-myortvymi/</loc></url>
 <url><loc>https://pchk.world/a/svitok-teleportacii/</loc></url>
 <url><loc>https://pchk.world/a/svyazka-dinamita/</loc></url>
 <url><loc>https://pchk.world/a/svyatoy-amulet-zhreca/</loc></url>
 <url><loc>https://pchk.world/a/svyashchennaya-novogodnyaya-el/</loc></url>
+<url><loc>https://pchk.world/a/svyashchennye-amulety-zhric/</loc></url>
 <url><loc>https://pchk.world/a/svyashchennyy-simvol-solnca/</loc></url>
 <url><loc>https://pchk.world/a/semena-borshchevika/</loc></url>
 <url><loc>https://pchk.world/a/servisnyy-klyuch-ot-nakopitelya-lyubvi/</loc></url>
@@ -1112,6 +1135,7 @@
 <url><loc>https://pchk.world/a/ukaz-o-statuse-nechisti/</loc></url>
 <url><loc>https://pchk.world/a/universalnyy-klyuch-fridy/</loc></url>
 <url><loc>https://pchk.world/a/universalnyy-klyuch-provodnika/</loc></url>
+<url><loc>https://pchk.world/a/urna-s-prahom-shafrana/</loc></url>
 <url><loc>https://pchk.world/a/uchebnik-kratkaya-istoriya-velikoy-falarii/</loc></url>
 <url><loc>https://pchk.world/a/feyskaya-rogatka/</loc></url>
 <url><loc>https://pchk.world/a/fen-dayson/</loc></url>
@@ -1125,6 +1149,7 @@
 <url><loc>https://pchk.world/a/cepi-iz-demonicheskoy-stali/</loc></url>
 <url><loc>https://pchk.world/a/chek-in-gnombanka-na-100-zolotyh/</loc></url>
 <url><loc>https://pchk.world/a/chelyusti-kompanony-dan-balana/</loc></url>
+<url><loc>https://pchk.world/a/chugunnyy-chaynik-na-cepi/</loc></url>
 <url><loc>https://pchk.world/a/chumnaya-krysa/</loc></url>
 <url><loc>https://pchk.world/a/chyornyy-fial-skverny/</loc></url>
 <url><loc>https://pchk.world/a/chyotki-monaha/</loc></url>
