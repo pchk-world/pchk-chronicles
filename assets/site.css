@@ -612,6 +612,12 @@ details.spoil blockquote p:last-child{margin:0}
 .watch-plot .tc{font:600 12px var(--mono); color:var(--link); margin-right:6px}
 @media (max-width:900px){.watch{grid-template-columns:1fr}}
 .ytb.anim{background:#b48cf0; margin-left:6px}
+.vsrc{margin:6px 0 0; font-size:13px; color:var(--muted,#aaa)}
+.vsrc b{color:var(--text,inherit)}
+.vsrc button{all:unset; cursor:pointer; color:var(--link)}
+.vsrc button:hover{text-decoration:underline}
+.vsrc .why{display:block; color:var(--link)}
+.vsrc[hidden]{display:none}
 
 .watch .cards{grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; min-height:66px}
 .pcard{display:flex; align-items:center; gap:9px; padding:5px 12px 5px 5px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,.25); transition:border-color .15s, box-shadow .15s, transform .15s, opacity .3s}

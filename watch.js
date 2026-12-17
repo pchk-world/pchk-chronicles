@@ -36,18 +36,70 @@ Promise.all([fetch(base + "timeline.json").then(r => r.json()), fetch(base + "ma
 });
 
 // ---------- плеер ----------
+// Источник видео: YouTube или зеркало на VK Видео (data-vk, та же запись — таймкоды совпадают).
+// Ролики 18+ YouTube на чужих сайтах не показывает: для них сразу VK, для остальных — VK при ошибке встраивания.
 const DBG = new URLSearchParams(location.search).get("at");   // ?at=SEC — показать сцену на конкретной секунде без плеера (для проверки)
-let player = null, ready = false, clock = { t: 0, at: performance.now(), playing: false, rate: 1 };
-window.onYouTubeIframeAPIReady = () => {
-  player = new YT.Player("yt", { videoId: root.dataset.video, playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
-    events: { onReady: () => { ready = true; }, onStateChange: e => { clock.playing = e.data === 1; sync(); },
-      onPlaybackRateChange: e => { clock.rate = e.data; } } });
-};
-function sync() { if (!ready) return; clock.t = player.getCurrentTime(); clock.at = performance.now(); clock.rate = player.getPlaybackRate(); }
+let ready = false, clock = { t: 0, at: performance.now(), playing: false, rate: 1 };
+let P = null;                                   // текущий плеер: { time(), rate(), seek(t), destroy() }
+const VK = root.dataset.vk || "", YT_AGE = !!root.dataset.ytAge;
+const vbox = root.querySelector(".vbox"), vsrc = document.getElementById("vsrc");
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] || (scripts[src] = new Promise((ok, fail) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = fail; document.head.appendChild(e); }));
+}
+const ytApi = new Promise(ok => { window.onYouTubeIframeAPIReady = ok; });
+function useYT(start) {
+  vbox.innerHTML = '<div id="yt"></div>';
+  loadScript("https://www.youtube.com/iframe_api");
+  ytApi.then(() => {
+    const yp = new YT.Player("yt", { videoId: root.dataset.video, playerVars: { rel: 0, playsinline: 1, modestbranding: 1, start: Math.floor(start || 0) },
+      events: { onReady: () => { ready = true; }, onStateChange: e => { clock.playing = e.data === 1; sync(); },
+        onPlaybackRateChange: e => { clock.rate = e.data; },
+        onError: e => { if (VK && [100, 101, 150, 153].includes(e.data)) switchTo("vk", "YouTube не показывает это видео на других сайтах — включено VK Видео."); } } });
+    P = { time: () => yp.getCurrentTime ? yp.getCurrentTime() : clock.t, rate: () => yp.getPlaybackRate ? yp.getPlaybackRate() : 1,
+          seek: t => { yp.seekTo(t, true); yp.playVideo(); }, destroy: () => { try { yp.destroy(); } catch (e) {} } };
+  });
+}
+function useVK(start) {
+  const [oid, id] = VK.split("_");
+  const f = document.createElement("iframe");
+  f.src = `https://vkvideo.ru/video_ext.php?oid=${oid}&id=${id}&hd=2&js_api=1`;
+  f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"; f.allowFullscreen = true; f.setAttribute("frameborder", "0");
+  vbox.innerHTML = ""; vbox.appendChild(f);
+  let vt = start || 0, vp = null;
+  const me = P = { time: () => vt, rate: () => 1, seek: t => { if (vp) { vp.seek(t); vp.play(); } }, destroy: () => { if (vp) vp.destroy(); } };
+  Promise.all([loadScript("https://vk.com/js/api/videoplayer.js"), new Promise(ok => f.addEventListener("load", ok, { once: true }))]).then(() => {
+    if (P !== me) return;
+    vp = VK_API().VideoPlayer(f);
+    const at = d => { if (d && typeof d.time === "number") vt = d.time; };
+    vp.on("inited", d => { at(d); ready = true; if (start > 1) { vp.seek(start); vt = start; } });
+    vp.on("timeupdate", at); vp.on("seeked", d => { at(d); sync(); });
+    for (const ev of ["started", "resumed"]) vp.on(ev, d => { at(d); clock.playing = true; sync(); });
+    for (const ev of ["paused", "ended", "error", "adStarted"]) vp.on(ev, d => { at(d); clock.playing = false; sync(); });
+  });
+}
+const VK_API = () => window.VK;                 // глобальный объект API VK (имя VK занято id ролика)
+function switchTo(src, why) {
+  const t = P ? P.time() : 0;
+  if (P) P.destroy();
+  P = null; ready = false; clock.playing = false;
+  try { localStorage.setItem("watch-src", src); } catch (e) {}
+  (src === "vk" ? useVK : useYT)(t);
+  showSrc(src, why);
+}
+function showSrc(src, why) {
+  if (!VK) return;
+  vsrc.hidden = false;
+  vsrc.innerHTML = (why ? `<span class="why">${why}</span> ` : "") + "Видео: " +
+    [["yt", "YouTube"], ["vk", "VK Видео"]].map(([k, n]) => k === src ? `<b>${n}</b>` : `<button type="button" data-src="${k}">${n}</button>`).join(" · ") +
+    (YT_AGE ? ` <span class="note">· на YouTube у выпуска ограничение 18+, встроенный плеер его не показывает</span>` : "");
+  const b = vsrc.querySelector("button"); if (b) b.onclick = () => switchTo(b.dataset.src);
+}
+function sync() { if (!ready || !P) return; clock.t = P.time(); clock.at = performance.now(); clock.rate = P.rate(); }
 function now() {
   if (DBG != null) return +DBG;
-  if (!ready) return clock.t;
-  const real = player.getCurrentTime();
+  if (!ready || !P) return clock.t;
+  const real = P.time();
   if (!clock.playing) { clock.t = real; clock.at = performance.now(); clock.lastReal = real; return real; }
   let guess = clock.t + (performance.now() - clock.at) / 1000 * clock.rate;
   if (real !== clock.lastReal) {                 // пришло новое значение от плеера: мягко подтягиваем
@@ -56,8 +108,13 @@ function now() {
   }
   clock.t = guess; clock.at = performance.now(); return guess;
 }
-function seek(t) { if (ready) { player.seekTo(Math.max(0, t - 1), true); player.playVideo(); } }
-const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+function seek(t) { if (ready && P) P.seek(Math.max(0, t - 1)); }
+{
+  let pref = null; try { pref = localStorage.getItem("watch-src"); } catch (e) {}
+  const src = VK && (YT_AGE || pref === "vk") ? "vk" : "yt";
+  if (src === "vk") useVK(0); else useYT(0);
+  showSrc(src);
+}
 
 // ---------- сюжет под сценой ----------
 function fmt(t) { t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); }
