@@ -41,6 +41,7 @@
   const toc = [['story', 'История'], ['timeline', 'Таймлайн'], ['coins', 'Монеты'], ['people', 'Персонажи'], ['links', 'Связи'], ['world', 'Мир и цитаты']];
   if (D.frames && D.frames.length) toc.splice(toc.findIndex(t => t[0] === 'people') + 1, 0, ['frames', 'Кадры']);
   if (D.pod_html) toc.push(['pod', 'Из подкастов']);
+  if (D.whatif_html) toc.push(['whatif', 'Что если?']);
 
   /* кадры с выпуска: в превью — несколько кадров равномерно по выпуску (на телефоне CSS оставляет один), остальное — в галерее */
   function frPreview() {
@@ -146,6 +147,7 @@
     <p class="note" style="margin-top:16px">Полный конспект: <a href="/summaries/ep${esc(D.key)}.md">summaries/ep${esc(D.key)}.md</a></p>
   </section>
   ${D.pod_html || ''}
+  ${D.whatif_html || ''}
   </article>
 
   <nav class="ep-foot-nav">${D.prev ? `<a class="btn" href="${epUrl(D.prev.key)}">← #${esc(D.prev.label)} ${esc(D.prev.title)}</a>` : '<span></span>'}${D.next ? `<a class="btn" href="${epUrl(D.next.key)}">#${esc(D.next.label)} ${esc(D.next.title)} →</a>` : ''}</nav>
