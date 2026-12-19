@@ -713,7 +713,7 @@ ul.rolls .tm{font:500 12px var(--mono); margin-right:4px}
 .tl-filter .lbl{font:600 11px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); align-self:center; margin-right:2px}
 .tl-filter .tl-only{margin-left:auto; border-style:dashed}
 .tl-filter .tl-only[aria-pressed="true"]{color:var(--text); background:var(--accent); border:1px solid var(--accent)}
-.scrub.no-minor .mk.minor, .scrub.no-coin .mk.coin, .scrub.no-roll .mk.roll{display:none}
+.scrub.no-minor .mk.minor, .scrub.no-coin .mk.coin, .scrub.no-roll .mk.roll, .scrub.no-wi .mk.wi{display:none}
 .roll-n{font:500 11px var(--mono); color:var(--roll); margin-left:6px}
 
 /* просмотр выпуска на странице (viz/episode.js): плеер справа, шкала прилипает к низу экрана */
@@ -1029,8 +1029,29 @@ a.art-ref{color:var(--link)}
 .ptype[class*="wt-"]{background:var(--pt)}
 a.wi-idea{color:inherit; text-decoration:none; border-bottom:1px dashed var(--muted)}
 a.wi-idea:hover{color:var(--link); border-bottom-color:var(--link)}
-.wi-in{font-size:.94em; color:var(--muted)}
-.wi-in::before{content:"«Что если?»: "; font:600 10.5px var(--mono); letter-spacing:.04em; color:var(--faint)}
+/* идея «Что если?» в ленте выпуска: отдельный пункт, пунктирная метка цвета типа идеи */
+.track .mk.wi{top:29px; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; border:2px dashed var(--pt, var(--muted)); background:none; opacity:.95}
+.scene.wi .rail::after{background:none; border:2px dashed var(--pt, var(--muted)); width:9px; height:9px; left:6px; top:11px; border-radius:50%}
+.scene.wi .body{font-size:13px; color:var(--muted); padding-block:3px; border-style:dashed}
+.scene.wi .t{font-size:11.5px; padding-top:7px; color:var(--faint)}
+.scene.wi .t a{color:var(--faint)}
+.scene.wi[data-roll-img] .body{cursor:zoom-in}
+.wi-lab{font:600 10.5px var(--mono); letter-spacing:.04em; color:var(--pt, var(--faint)); margin-right:4px; white-space:nowrap}
+.wi-lab a{color:inherit; text-decoration:none}
+.wi-src{font-size:12px; color:var(--faint); white-space:nowrap}
+.wi-src::before{content:"· "}
+.wi-list li[data-roll-img], .wnote[data-roll-img]{cursor:zoom-in}
+/* страница ролика «Что если?»: что идёт в ролике сейчас — рамка, как у сцены выпуска */
+.wpts li{border:1px solid transparent; border-radius:4px; padding:3px 8px; scroll-margin-top:calc(var(--nav-h) + 18px)}
+.wpts li.on{border-color:var(--link); box-shadow:inset 3px 0 0 var(--link)}
+.wnote.on{border-color:var(--link); box-shadow:inset 3px 0 0 var(--link)}
+.wi-follow{font:500 12px var(--mono); color:var(--faint); margin:6px 0 0}
+@media (min-width:1100px){
+  .wi-page{display:grid; grid-template-columns:minmax(300px,440px) minmax(0,1fr); gap:28px; align-items:start}
+  .wi-page .wi-side{position:sticky; top:calc(var(--nav-h) + 14px)}
+  .wi-page .podvideo.short{max-width:300px}
+  .wi-page .ep-hero{display:block}
+}
 .wi-list{display:grid; gap:8px}
 .wi-list li{line-height:1.5}
 .wnote{background:var(--accent); border:1px solid var(--border); border-left:3px solid var(--pt, var(--border)); border-radius:4px; padding:10px 14px; margin-bottom:8px; scroll-margin-top:calc(var(--nav-h) + 18px)}

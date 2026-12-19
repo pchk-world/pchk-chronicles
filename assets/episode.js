@@ -24,7 +24,9 @@
   coinEv.forEach(e => { if (e.sec != null) items.push({ sec: e.sec, t: e.t, type: 'coin', e }); });
   const rolls = D.rolls || [];
   rolls.forEach(r => items.push({ sec: r.sec, t: r.t, type: 'roll', r }));
-  const TORD = { scene: 0, coin: 1, roll: 2 };
+  const wis = D.whatif || [];      // идеи фанатского канала «Что если?» с моментом выпуска (viz/whatif.py)
+  wis.forEach(w => items.push({ sec: w.sec, t: w.t, type: 'wi', w }));
+  const TORD = { scene: 0, coin: 1, roll: 2, wi: 3 };
   items.sort((a, b) => (a.sec ?? 1e9) - (b.sec ?? 1e9) || TORD[a.type] - TORD[b.type]);
   const keySecs = D.key_events.map(k => k.sec).filter(x => x != null);
   items.forEach(it => { if (it.type === 'scene' && it.sec != null && keySecs.some(k => Math.abs(k - it.sec) <= 75)) it.key = true; });
@@ -90,7 +92,7 @@
     </div>
   </section>
 
-  <section class="ep-sec" id="timeline"><h2>Таймлайн выпуска <small>${D.scenes.length} сцен · ${coinEv.length} событий с монетами${checks.length ? ` · ${checks.length} бросков` : ''}</small></h2>
+  <section class="ep-sec" id="timeline"><h2>Таймлайн выпуска <small>${D.scenes.length} сцен · ${coinEv.length} событий с монетами${checks.length ? ` · ${checks.length} бросков` : ''}${wis.length ? ` · ${wis.length} ${plural(wis.length, 'идея', 'идеи', 'идей')} «Что если?»` : ''}</small></h2>
     <div class="scrub" id="scrub">
       <div class="read"><span class="now" id="now">0:00:00</span><span class="what" id="what"></span><span class="read-btns"><button type="button" class="ytb" id="watch-here" data-label="▶ Смотреть здесь" hidden>▶ Смотреть здесь</button><a class="dur" id="watch" href="${yt(0)}" target="_blank" rel="noopener">▶ на YouTube с этого места</a></span></div>
       <div class="track" id="track">
@@ -98,17 +100,20 @@
         ${items.filter(i => i.sec != null && i.type === 'scene').map(i => `<span class="mk${i.key ? ' key' : ' minor'}" style="left:${pct(i.sec)}"></span>`).join('')}
         ${coinEv.filter(e => e.sec != null).map(e => `<span class="mk coin${e.kind === 'spend' ? ' spend' : ''}" style="left:${pct(e.sec)}" title="${esc(e.t)} ${esc(e.who || '')}: ${esc(e.reason || '')}"></span>`).join('')}
         ${rolls.map(r => `<span class="mk roll" style="left:${pct(r.sec)}" title="${esc(r.t)} ${esc(r.who)}${r.act ? ': ' + esc(r.act) : ''}${r.res ? ' · ' + esc(r.res) : ''}"></span>`).join('')}
+        ${wis.map(w => `<span class="mk wi wt-${esc(w.type)}" style="left:${pct(w.sec)}" title="${esc(w.t)} «Что если?» · ${esc(w.lab)}"></span>`).join('')}
         ${ticks.map(s => `<span class="tick" style="left:${pct(s)}">${fmt(s).replace(/:00$/, '')}</span>`).join('')}
         <div class="head" id="head"></div>
         <input type="range" id="range" min="0" max="${Math.round(T)}" step="1" value="0" aria-label="Промотать выпуск">
       </div>
-      <div class="legendline"><span><i style="width:6px;height:14px;background:var(--c);border-radius:2px"></i>ключевое событие</span><span><i style="width:4px;height:10px;background:var(--muted);border-radius:2px"></i>сцена</span><span><i style="width:9px;height:9px;background:var(--link);border-radius:50%"></i>монета получена</span><span><i style="width:9px;height:9px;border:2px solid var(--link);border-radius:50%"></i>монета потрачена</span>${rolls.length ? '<span><i style="width:7px;height:7px;background:var(--roll);transform:rotate(45deg)"></i>бросок на экране</span>' : ''}<span>Тяните шкалу или прокручивайте список</span></div>
+      <div class="legendline"><span><i style="width:6px;height:14px;background:var(--c);border-radius:2px"></i>ключевое событие</span><span><i style="width:4px;height:10px;background:var(--muted);border-radius:2px"></i>сцена</span><span><i style="width:9px;height:9px;background:var(--link);border-radius:50%"></i>монета получена</span><span><i style="width:9px;height:9px;border:2px solid var(--link);border-radius:50%"></i>монета потрачена</span>${rolls.length ? '<span><i style="width:7px;height:7px;background:var(--roll);transform:rotate(45deg)"></i>бросок на экране</span>' : ''}${wis.length ? '<span><i style="width:8px;height:8px;border:2px dashed var(--muted);border-radius:50%"></i>идея «Что если?»</span>' : ''}<span>Тяните шкалу или прокручивайте список</span></div>
       <div class="tl-filter" role="group" aria-label="Что показывать на таймлайне">
-        <span class="lbl">Показывать:</span><button type="button" data-f="minor" aria-pressed="true" title="Сцены между ключевыми событиями">Все сцены</button><button type="button" data-f="coin" aria-pressed="true">Монеты</button>${rolls.length ? '<button type="button" data-f="roll" aria-pressed="true">Броски кубика</button>' : ''}
-        <button type="button" class="tl-only" data-only="1" title="Скрыть мелкие детали: обычные сцены, монеты и броски">Только главное</button>
+        <span class="lbl">Показывать:</span><button type="button" data-f="minor" aria-pressed="true" title="Сцены между ключевыми событиями">Все сцены</button><button type="button" data-f="coin" aria-pressed="true">Монеты</button>${rolls.length ? '<button type="button" data-f="roll" aria-pressed="true">Броски кубика</button>' : ''}${wis.length ? '<button type="button" data-f="wi" aria-pressed="true" title="Пасхалки, связи и толкования фанатского канала «Что если?» — не канон">Что если?</button>' : ''}
+        <button type="button" class="tl-only" data-only="1" title="Скрыть мелкие детали: обычные сцены, монеты, броски и идеи «Что если?»">Только главное</button>
       </div>
     </div>
-    <ol class="scenes" id="scenes">${items.map((it, i) => it.type === 'roll'
+    <ol class="scenes" id="scenes">${items.map((it, i) => it.type === 'wi'
+      ? `<li class="scene wi wt-${esc(it.w.type)}" id="${anchor(it, i)}" data-i="${i}" data-sec="${it.sec}"${it.w.img ? ` data-roll-img="${esc(it.w.img)}"` : ''}><span class="t"><a href="${yt(it.sec)}" target="_blank" rel="noopener">${esc(it.t)}</a></span><span class="rail"></span><div class="body"><span class="wi-lab"><a href="/whatif/">Что если?</a> · ${esc(it.w.lab)}</span> ${it.w.html} <a class="wi-src" href="${esc(it.w.vid_url)}" title="${esc(it.w.vid)}">ролик ↗</a></div></li>`
+      : it.type === 'roll'
       ? `<li class="scene roll" id="${anchor(it, i)}" data-i="${i}" data-sec="${it.sec}"${it.r.img ? ` data-roll-img="${esc(it.r.img)}"` : ''}${it.r.effect ? ' data-eff="1"' : it.r.ok === true ? ' data-ok="1"' : it.r.ok === false ? ' data-ok="0"' : ''}><span class="t"><a href="${yt(it.sec)}" target="_blank" rel="noopener">${esc(it.t)}</a></span><span class="rail"></span><div class="body">${rollLine(it.r)}</div></li>`
       : it.type === 'scene'
       ? `<li class="scene${it.key ? ' key' : ' minor'}" id="${anchor(it, i)}" data-i="${i}" data-sec="${it.sec ?? ''}"><span class="t">${it.sec != null ? `<a href="${yt(it.sec)}" target="_blank" rel="noopener" title="Смотреть с этого момента">${esc(it.t)}</a>` : esc(it.t || '')}</span><span class="rail"></span><div class="body">${it.html}${it.sec != null ? `<button class="share" data-copy="${epUrl(D.key)}#t=${fmt(it.sec)}" title="Скопировать ссылку на этот момент">🔗</button>` : ''}</div></li>`
@@ -268,7 +273,7 @@
 
   /* фильтр таймлайна: мелкие сцены, монеты и броски можно скрыть — и в списке, и на шкале (выбор запоминается);
      по умолчанию броски кубика скрыты как самая мелкая деталь */
-  const FKEY = 'pchk-tl-hide2', KINDS = ['minor', 'coin', 'roll'];
+  const FKEY = 'pchk-tl-hide2', KINDS = ['minor', 'coin', 'roll', 'wi'];
   let hidden = new Set(['roll']); try { const v = localStorage.getItem(FKEY); if (v) hidden = new Set(JSON.parse(v)); } catch (e) {}
   function applyFilter() {
     document.querySelectorAll('.tl-filter button[data-f]').forEach(b => b.setAttribute('aria-pressed', String(!hidden.has(b.dataset.f))));

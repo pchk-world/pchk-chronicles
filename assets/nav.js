@@ -147,7 +147,10 @@
   document.addEventListener('click', e => {
     const open = tip && !tip.hidden && tip.classList.contains('tap');
     const row = touch && e.target.closest && e.target.closest('[data-roll-img]');
-    if (open || !row || e.target.closest('a[href],button,summary,input,select')) { reset(); if (open) e.preventDefault(); return; }
+    /* пунктирная идея «Что если?» с кадром: первое касание — кадр выпуска, второе — переход на страницу ролика */
+    const wi = row && e.target.closest('a.wi-idea');
+    if (open && wi && cur === row) { reset(); return; }
+    if (open || !row || (!wi && e.target.closest('a[href],button,summary,input,select'))) { reset(); if (open) e.preventDefault(); return; }
     if (ent) ent.hidden = true;
     if (!tip) { tip = document.createElement('div'); tip.className = 'roll-tip'; tip.setAttribute('aria-hidden', 'true'); tip.innerHTML = '<img alt=""><p></p>'; document.body.append(tip); }
     const [im, tx] = tip.children, text = row.dataset.tip || '';
