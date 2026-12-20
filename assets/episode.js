@@ -361,13 +361,16 @@
     const fr = location.hash.match(/^#frame-(\d+)$/);   // кадр с выпуска: открыть его в просмотре
     if (fr && window.__epFrameOpen && __epFrameOpen(+fr[1])) return;
     const m = decodeURIComponent(location.hash).match(/^#t=(?:(\d+):)?(\d+)(?::(\d+))?$/);
-    if (!m) { const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView({ block: 'start' }); return; }   // #people и др.: страница рисуется скриптом, браузер сам не докрутит
+    if (!m) { const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) { spOpen(el); el.scrollIntoView({ block: 'start' }); } return; }   // #people и др.: страница рисуется скриптом, браузер сам не докрутит
     const sec = m[3] != null ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] : m[1] != null ? +m[1] * 60 + +m[2] : +m[2];
     if (watching) { P().seek(sec); follow = 0; tick(true); return; }
     const i = idxAt(sec); scrubbing = true; setHead(rows[i].dataset.sec !== '' ? +rows[i].dataset.sec : sec, i);
     rows[i].scrollIntoView({ block: 'start' }); rows[i].classList.add('on');
     setTimeout(() => { scrubbing = false; }, 400);
   }
+  /* раздел под спойлером («Что если?»): переход к нему или к месту внутри раскрывает спойлер */
+  function spOpen(el) { const d = el.closest('details.spoil.big') || el.querySelector(':scope > details.spoil.big'); if (d) d.open = true; }
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); const el = a && a.getAttribute('href').length > 1 && document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if (el) spOpen(el); }, sig);
   window.addEventListener('hashchange', jump, sig);
   if (location.hash) setTimeout(jump, 50);
 })();
