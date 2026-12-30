@@ -13,12 +13,15 @@
 <meta property="og:url" content="https://pchk.world/c/gnom-kryukach/">
 <meta property="og:title" content="Гном-крюкач">
 <meta property="og:description" content="Гном-крюкач — персонаж «Подземелий Чикен Карри»">
-<meta property="og:image" content="https://img.pchk.world/img/chars/pchk_32-1-0038.webp">
+<meta property="og:image" content="https://pchk.world/og-default.jpg">
 <meta property="og:image:alt" content="Гном-крюкач · Хроники Понии">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Гном-крюкач">
 <meta name="twitter:description" content="Гном-крюкач — персонаж «Подземелий Чикен Карри»">
-<meta name="twitter:image" content="https://img.pchk.world/img/chars/pchk_32-1-0038.webp">
+<meta name="twitter:image" content="https://pchk.world/og-default.jpg">
 <meta name="twitter:image:alt" content="Гном-крюкач · Хроники Понии">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +53,7 @@
 
 <div class="crumbs"><a href="/">Хроники Понии</a> › <a href="/c/">Персонажи</a> › Гном-крюкач</div>
 <header class="ep-hero char-hero">
-  <img class="portrait big" src="https://img.pchk.world/img/chars/pchk_32-1-0038.webp" alt="" loading="lazy">
+  <span class="portrait big" aria-hidden="true">Г</span>
   <div>
     <span class="eyebrow">Неигровой персонаж · 1 вып.</span>
     <h1>Гном-крюкач</h1>
@@ -73,61 +76,7 @@
 
 
 <section class="ep-sec" id="history"><h2>История персонажа <small>в порядке времени Понии</small></h2><div class="chron"><div class="cev" style="--c:#B8901C"><div class="when">год 3</div><div class="rail"></div><div class="card" style="grid-template-columns:1fr"><p>Когда отряд <a class="ref" href="/c/yanus/">Дододиса</a> плыл к вулкану <a class="ref" href="/place/nergal/">Нергал</a>, речные гномы напали из засады у подвесного моста и цепляли лодку крюками на канатах. Гном-крюкач вынырнул у самого борта, но <a class="ref" href="/c/miratorg/">Мираторг</a> оглушил его рыбой, и тот отпустил крюк и ушёл под воду.</p><div class="epl"><a href="/ep/32/" title="Путешествие к Нергалу">#32 Путешествие к Нергалу</a></div></div></div><div class="cev" style="--c:var(--faint)"><div class="when">итог</div><div class="rail"></div><div class="card" style="grid-template-columns:1fr;background:none"><p><b>Сейчас:</b> Жив; ушёл под воду после схватки.</p></div></div></div></section>
-<section class="ep-sec" id="gallery"><h2>Облики <small>1 изображение · на остальных страницах — последнее подтверждённое</small></h2><div class="gal"><figure data-full="https://img.pchk.world/img/chars/pchk_32-1-0038.webp"><img src="https://img.pchk.world/img/chars/pchk_32-1-0038.webp" alt="" loading="lazy"><figcaption>кадр выпуска</figcaption></figure></div><script>
-(() => {  // просмотр галереи: крупно, стрелки и клавиши ← →, Esc; у каждой картинки свой адрес <страница>/i/N/ (N — по порядку на странице; старый #img-N тоже открывает);
-          // картинка больше показанной — клик увеличивает до полного размера (viz/nav.js pchkZoom). Обработчики — один раз на сайт
-          // (страницы подгружаются без перезагрузки), открытие по адресу — при каждом запуске скрипта
-  if (!window.__galBound) {
-    window.__galBound = true;
-    let box, items = [], i = 0;
-    const all = () => [...document.querySelectorAll('.gal figure')];
-    const base = () => location.pathname.replace(/i\/\d+\/$/, '');
-    const fit = () => { const im = box.querySelector('img'); im.classList.toggle('zoomable', im.naturalWidth > im.clientWidth * 1.2 || im.naturalHeight > im.clientHeight * 1.2); };
-    function show() {
-      const it = items[i], im = box.querySelector('img');
-      im.classList.remove('zoomable'); im.onload = fit; im.src = it.dataset.full;
-      box.querySelector('figcaption').innerHTML = it.querySelector('figcaption').innerHTML;
-      box.querySelector('.lb-n').textContent = (i + 1) + ' / ' + items.length;
-      history.replaceState(history.state, '', base() + 'i/' + (all().indexOf(it) + 1) + '/');   // с превью картинки в соцсетях (viz/share_pages.py)
-    }
-    function close() {
-      if (box.classList.contains('on') && (/^#img-/.test(location.hash) || /\/i\/\d+\/$/.test(location.pathname))) history.replaceState(history.state, '', base() + location.search);
-      box.classList.remove('on');
-    }
-    function open(fig) {
-      items = [...fig.closest('.gal').querySelectorAll('figure')]; i = items.indexOf(fig);
-      if (!box) {
-        box = document.createElement('div'); box.className = 'lightbox';
-        box.innerHTML = '<button class="lb-x" aria-label="Закрыть">×</button><button class="lb-p" aria-label="Назад">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-nx" aria-label="Вперёд">›</button><span class="lb-n"></span>';
-        document.body.appendChild(box);
-        box.addEventListener('click', e => {
-          const im = e.target.closest('img.zoomable');
-          if (im) { const r = im.getBoundingClientRect(); window.pchkZoom && pchkZoom(im.src, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }
-          else if (e.target.closest('.lb-p')) { i = (i + items.length - 1) % items.length; show(); }
-          else if (e.target.closest('.lb-nx')) { i = (i + 1) % items.length; show(); }
-          else if (e.target.closest('.lb-x') || e.target === box) close();
-        });
-        addEventListener('resize', () => box.classList.contains('on') && fit());
-      }
-      show(); box.classList.add('on');
-    }
-    window.__galHash = () => {
-      const m = location.hash.match(/^#img-(\d+)$/), f = m && all()[+m[1] - 1];
-      if (f) open(f);
-    };
-    document.addEventListener('click', e => { const f = e.target.closest('.gal figure'); if (f && !e.target.closest('a')) { e.preventDefault(); open(f); } });
-    document.addEventListener('keydown', e => {
-      if (!box || !box.classList.contains('on')) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowRight') { i = (i + 1) % items.length; show(); }
-      if (e.key === 'ArrowLeft') { i = (i + items.length - 1) % items.length; show(); }
-    });
-    addEventListener('hashchange', () => window.__galHash());
-    document.addEventListener('pchk:leave', () => box && box.classList.remove('on'));
-  }
-  setTimeout(() => window.__galHash(), 0);
-})();
-</script></section>
+
 
 
 
@@ -138,7 +87,7 @@
 
 
 <section class="comments"><h2>Обсуждение</h2><script async src="https://comments.app/js/widget.js?3" data-comments-app-website="8Vm1YAFo" data-limit="10" data-color="FFC500" data-dark="1" data-outlined="1" data-colorful="1"></script></section>
-<footer>Собрано по канону: выпуски, подкасты «Ответы на вопросы» и «Хроники Леониса Парфия». Конспекты, броски и кадры — по самим выпускам. Часть изображений — с <a href="https://podzem.cc/" target="_blank" rel="noopener">podzem.cc</a>. Портреты и данные инфобоксов — с <a href="https://pck.fandom.com/ru/" target="_blank" rel="noopener">вики «Подземелья Чикен Карри» на Fandom</a> (CC BY-SA). Фанатский проект, не связан с авторами шоу. <a href="/about/">О проекте</a> · Новости сайта — в Telegram-канале <a href="https://t.me/pchk_world" target="_blank" rel="noopener">@pchk_world</a>. Сайт и конспекты выпусков открыты: <a href="https://github.com/pchk-world/pchk-chronicles" target="_blank" rel="noopener">репозиторий на GitHub</a>. Тексты, данные и карты сайта — <a href="/about/#license" rel="license">CC BY-SA 4.0</a>: при любом копировании обязательна ссылка на pchk.world. <span class="reader-ver">Распознавание кадров: bbea93d от 26.10.2026; #8, #9 — b5cb29a от 25.10.2026; #55, #56 — 12f7a18 от 03.11.2026; #12 — 35d04d1 от 25.10.2026.</span></footer>
+<footer>Собрано по канону: выпуски, подкасты «Ответы на вопросы» и «Хроники Леониса Парфия». Конспекты, броски и кадры — по самим выпускам. Часть изображений — с <a href="https://podzem.cc/" target="_blank" rel="noopener">podzem.cc</a>. Портреты и данные инфобоксов — с <a href="https://pck.fandom.com/ru/" target="_blank" rel="noopener">вики «Подземелья Чикен Карри» на Fandom</a> (CC BY-SA). Фанатский проект, не связан с авторами шоу. <a href="/about/">О проекте</a> · Новости сайта — в Telegram-канале <a href="https://t.me/pchk_world" target="_blank" rel="noopener">@pchk_world</a>. Сайт и конспекты выпусков открыты: <a href="https://github.com/pchk-world/pchk-chronicles" target="_blank" rel="noopener">репозиторий на GitHub</a>. Тексты, данные и карты сайта — <a href="/about/#license" rel="license">CC BY-SA 4.0</a>: при любом копировании обязательна ссылка на pchk.world. <span class="reader-ver">Распознавание кадров: bbea93d от 26.10.2026; #55, #56, #57 — 12f7a18 от 03.11.2026; #8, #9 — b5cb29a от 25.10.2026; #12 — 35d04d1 от 25.10.2026.</span></footer>
 </div></main>
 <script>
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
